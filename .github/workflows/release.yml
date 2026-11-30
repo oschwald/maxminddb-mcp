@@ -76,7 +76,7 @@ jobs:
 
       - name: Save Homebrew cask
         if: ${{ !contains(github.ref_name, '-') }}
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: homebrew-cask
           path: dist/homebrew/Casks/maxminddb-mcp.rb
