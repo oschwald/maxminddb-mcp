@@ -9,7 +9,7 @@
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
     "fflate": "0.8.3",
-    "prettier": "3.10.1"
+    "prettier": "3.10.2"
   },
   "overrides": {
     "tmp": "0.2.7"
