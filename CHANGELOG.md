@@ -10,10 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Breaking:** Require a modern MaxMind license key for downloads. Configuration now fails to load with a legacy key, such as a 12-character key from before 2023, including one read from `GeoIP.conf`. Modern keys are at least 40 characters and end in `_mmk`. If yours does not, create a new license key in your MaxMind account.
+- **Breaking:** `lookup_network` and `lookup_range` return no records for a query inside an IPv6 alias of the IPv4 networks, such as `2002:100::/24`. Before, they returned the IPv4 records under IPv6 networks. In a database that aliases the IPv4 networks, `lookup_network` also returns no records for an IPv4-mapped CIDR, such as `::ffff:1.0.0.0/104`. An IPv4-only database still returns an error for an IPv6 CIDR. `lookup_range` still converts IPv4-mapped endpoints to IPv4 and returns their records. Query the IPv4 network instead, such as `1.0.0.0/8`.
+- **Breaking:** Reject a downloaded or imported database if its metadata does not have every key that the MaxMind DB specification requires, such as `build_epoch`, or if a required key has the wrong type. `verify_database` now also reports these databases as invalid if they still load.
+- **Breaking:** Skip existing local databases whose metadata has an unsupported format major version, an IP version other than 4 or 6, a missing or unsupported record size, or a repeated key. Only the record sizes 24, 28, and 32 are valid. The server logs a warning for each one. `verify_database` cannot check a skipped database and returns `db_not_found`. If a database disappears from `list_databases` after you upgrade, check the startup warnings on stderr.
 - Release the least recently used completed query when the 128-iterator limit is reached, so finished `lookup_network` and `lookup_range` queries no longer block new ones until they expire.
 - Build with Go 1.27.5. Go 1.27.4 and 1.27.5 fix standard library vulnerabilities in `net/http`, `crypto/x509`, and `encoding/json`.
 - Publish GitHub releases only after every asset is uploaded. The `releases/latest/download` links for `maxminddb.mcpb` and `claude-marketplace.json` no longer return 404 while a release finishes, and `checksums.txt` is final when it first appears. The Homebrew cask updates after the release is public.
 - Build releases with GoReleaser 2.20.3. The Homebrew cask now declares `depends_on :macos` and `zap :not_required`, so current `brew style` no longer rejects its `# No zap stanza required` comment.
+- Update maxminddb-golang/v2 to 2.10.1, mcp-go to 1.10.0, and flock to 0.13.2. Update the container base to Alpine 3.25. With the mcp-go update, tool calls that send `"arguments": null` return an error. Omit `arguments` or send `{}` instead.
 
 ### Fixed
 
@@ -28,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the permission bits of a database file when a MaxMind update or URL install replaces it. Before, every replacement changed the file to mode 0600, so other users and daemons that could read it lost access. New database files are created with mode 0644, less the umask, as geoipupdate does.
 - Fail MaxMind downloads that receive no response headers for 30 seconds, and MaxMind and URL downloads that receive no data for 1 minute. A stalled server no longer blocks scheduled updates, `update_databases`, `install_edition`, or `install_database` until restart.
 - Match MMDB `float` fields against the value that JSON output prints. Filters now compare these fields at float32 precision, so `equals 1.1` matches a field printed as `1.1`.
+- Return IPv6 networks that share a data record with the whole IPv4 address space. Before, network, range, and summary tools omitted them. This affects custom databases that store one record for all IPv4 addresses.
+- Stop `lookup_network`, `lookup_range`, `summarize_network`, and `inspect_database` with an error when a malformed database makes a scan visit too many search tree nodes without a result. Before, such a scan could run almost without end, and canceling the request did not stop it. Downloads, imports, and `verify_database` now reject these databases. They can also reject a valid database that shares search tree nodes to an extreme degree.
 
 ## [0.4.0] - 2026-10-18
 

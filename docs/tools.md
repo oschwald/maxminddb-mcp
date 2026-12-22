@@ -34,7 +34,7 @@ batch and returns an error.
 
 ## `lookup_network`
 
-Returns database network records overlapping a CIDR range. It does not return one result per IP address.
+Returns database network records overlapping a CIDR range. It does not return one result per IP address. In a database that aliases the IPv4 networks, a query inside an IPv6 alias, such as `2002:100::/24` or `::ffff:1.0.0.0/104`, returns no records. An IPv4-only database returns `iteration_failed` for an IPv6 query. Query the IPv4 network instead.
 
 | Argument       | Meaning                                                                              |
 | -------------- | ------------------------------------------------------------------------------------ |
@@ -79,7 +79,11 @@ A page limit bounds the returned records, not the work needed to find matches. U
 Accepts required `start_ip` and `end_ip`, both inclusive, plus the same database,
 filter, field-selection, and pagination arguments as `lookup_network`. Endpoints
 must be ordered addresses of the same family without zone identifiers.
-IPv4-mapped IPv6 endpoints are normalized to IPv4.
+IPv4-mapped IPv6 endpoints are normalized to IPv4. A range inside another
+IPv6 alias of the IPv4 networks, such as `2002:100::` to
+`2002:1ff:ffff:ffff:ffff:ffff:ffff:ffff`, returns no records. An IPv4-only
+database returns `iteration_failed` for an IPv6 range. Query the IPv4 range
+instead.
 
 Returns each overlapping stored network once, even if that network overlaps
 several CIDRs used to cover the range. A returned network can extend beyond the
