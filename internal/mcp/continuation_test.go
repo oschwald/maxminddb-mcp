@@ -94,6 +94,29 @@ func TestNetworkInputValidation(t *testing.T) {
 	assertToolError(t, result, err, "invalid_filter")
 }
 
+func TestIPv6NetworkWithIPv4Records(t *testing.T) {
+	const ipv4Only = "MaxMind-DB-test-ipv4-24.mmdb"
+	server := serverWithDatabases(t, "GeoLite2-ASN-Test.mmdb", ipv4Only)
+	for _, network := range []string{"::ffff:1.0.0.0/104", "2002:100::/24"} {
+		t.Run(network, func(t *testing.T) {
+			result, err := server.handleLookupNetwork(t.Context(), networkRequest(map[string]any{
+				"network": network, "database": "GeoLite2-ASN-Test.mmdb",
+			}))
+			if err != nil || result.IsError {
+				t.Fatalf("aliased database: %+v, %v", result, err)
+			}
+			page := result.StructuredContent.(*iterator.IterationResult)
+			if len(page.Results) != 0 || page.HasMore {
+				t.Fatalf("records returned under an alias: %+v", page)
+			}
+			result, err = server.handleLookupNetwork(t.Context(), networkRequest(map[string]any{
+				"network": network, "database": ipv4Only,
+			}))
+			assertToolError(t, result, err, "iteration_failed")
+		})
+	}
+}
+
 func TestNetworkContinuation(t *testing.T) {
 	server := testServer(t)
 	args := map[string]any{"network": "1.0.0.0/8", "max_results": 1}
