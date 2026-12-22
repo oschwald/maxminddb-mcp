@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
 ### Changed
 
 - **Breaking:** Require a modern MaxMind license key for downloads. Configuration now fails to load with a legacy key, such as a 12-character key from before 2023, including one read from `GeoIP.conf`. Modern keys are at least 40 characters and end in `_mmk`. If yours does not, create a new license key in your MaxMind account.
@@ -199,7 +201,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Safe Resource Handling**: Proper cleanup and resource lifecycle management
 - **File Permission Awareness**: Handles permission errors gracefully
 
-[Unreleased]: https://github.com/oschwald/maxminddb-mcp/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/oschwald/maxminddb-mcp/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/oschwald/maxminddb-mcp/releases/tag/v0.5.0
 [0.4.0]: https://github.com/oschwald/maxminddb-mcp/releases/tag/v0.4.0
 [0.3.1]: https://github.com/oschwald/maxminddb-mcp/releases/tag/v0.3.1
 [0.3.0]: https://github.com/oschwald/maxminddb-mcp/releases/tag/v0.3.0
